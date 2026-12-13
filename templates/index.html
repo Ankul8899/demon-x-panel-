@@ -3,481 +3,614 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>DEMON X Sensitivity Generator</title>
+<title>DEMON X PANEL</title>
 
 <style>
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    font-family: Arial, sans-serif;
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(140deg,#020617,#101827,#020617);
+    color:white;padding:20px;
 }
 
-body {
-    min-height: 100vh;
-    background: linear-gradient(135deg, #050505, #111827, #020617);
-    color: white;
-    padding: 20px;
+.container{max-width:520px;margin:auto}
+
+.logo{
+    text-align:center;font-size:34px;font-weight:900;
+    color:#00e5ff;text-shadow:0 0 20px #00e5ff;
+    margin:15px 0 5px;
 }
 
-.container {
-    max-width: 500px;
-    margin: auto;
+.subtitle{text-align:center;color:#94a3b8;margin-bottom:25px}
+
+.card{
+    background:#0f172ae8;border:1px solid #263449;
+    border-radius:17px;padding:20px;margin-bottom:17px;
+    box-shadow:0 0 22px #00e5ff0b;
 }
 
-.logo {
-    text-align: center;
-    font-size: 30px;
-    font-weight: bold;
-    color: #00e5ff;
-    text-shadow: 0 0 20px #00e5ff;
-    margin-bottom: 8px;
+label{
+    display:block;color:#00e5ff;font-weight:bold;
+    margin:14px 0 8px;
 }
 
-.subtitle {
-    text-align: center;
-    color: #aaa;
-    margin-bottom: 25px;
+input,select{
+    width:100%;padding:13px;border-radius:10px;
+    background:#020617;border:1px solid #334155;
+    color:white;font-size:15px;outline:none;
 }
 
-.card {
-    background: rgba(15, 23, 42, 0.9);
-q    border: 1px solid #263449;
-    border-radius: 18px;
-    padding: 20px;
-    margin-bottom: 18px;
-    box-shadow: 0 0 25px rgba(0, 229, 255, 0.08);
+button{
+    width:100%;padding:14px;border:0;border-radius:11px;
+    background:linear-gradient(90deg,#00c6ff,#0072ff);
+    color:white;font-weight:bold;font-size:16px;
+    margin-top:14px;cursor:pointer;
 }
 
-label {
-    display: block;
-    color: #00e5ff;
-    font-weight: bold;
-    margin-bottom: 8px;
+button:active{transform:scale(.98)}
+
+.secondary{background:#263449}
+.danger{background:#991b1b}
+.green{background:#15803d}
+
+.result{
+    display:grid;grid-template-columns:1fr 1fr;gap:11px;
 }
 
-select {
-    width: 100%;
-    padding: 13px;
-    border-radius: 10px;
-    border: 1px solid #334155;
-    background: #020617;
-    color: white;
-    outline: none;
-    margin-bottom: 17px;
-    font-size: 15px;
+.box{
+    background:#020617;border:1px solid #263449;
+    padding:14px;border-radius:12px;text-align:center;
 }
 
-button {
-    width: 100%;
-    padding: 14px;
-    border: 0;
-    border-radius: 12px;
-    background: linear-gradient(90deg, #00c6ff, #0072ff);
-    color: white;
-    font-size: 17px;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 0 20px rgba(0, 174, 255, 0.35);
+.box span{display:block;color:#94a3b8;font-size:13px}
+.box strong{display:block;color:#00e5ff;font-size:25px;margin-top:7px}
+
+.sensitivity{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
 }
 
-button:active {
-    transform: scale(0.98);
+.sens-box{
+    background:#020617;padding:14px;border-radius:10px;
+    border-left:3px solid #00e5ff;
 }
 
-.result {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
+.sens-box span{font-size:13px;color:#94a3b8}
+.sens-box strong{display:block;font-size:22px;margin-top:6px}
+
+.status{text-align:center;color:#22c55e;margin-top:15px;font-size:13px}
+.hidden{display:none!important}
+
+.section-title{color:#00e5ff;margin-bottom:15px;font-size:18px}
+.small{font-size:12px;color:#94a3b8;margin-top:8px}
+.model-item,.profile-item{
+    background:#020617;border:1px solid #263449;
+    padding:13px;border-radius:10px;margin-top:10px;
 }
 
-.box {
-    background: #020617;
-    border: 1px solid #263449;
-    border-radius: 12px;
-    padding: 14px;
-    text-align: center;
-}
-
-.box span {
-    display: block;
-    color: #94a3b8;
-    font-size: 13px;
-    margin-bottom: 7px;
-}
-
-.box strong {
-    color: #00e5ff;
-    font-size: 24px;
-}
-
-.sensitivity {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-}
-
-.sens-box {
-    background: #020617;
-    border-radius: 10px;
-    padding: 13px;
-    border-left: 3px solid #00e5ff;
-}
-
-.sens-box span {
-    color: #aaa;
-    font-size: 13px;
-}
-
-.sens-box strong {
-    display: block;
-    color: white;
-    font-size: 20px;
-    margin-top: 5px;
-}
-
-.status {
-    text-align: center;
-    color: #22c55e;
-    margin-top: 15px;
-    font-size: 14px;
-}
+.item-actions{display:flex;gap:8px}
+.item-actions button{font-size:12px;padding:10px}
+hr{border:0;border-top:1px solid #263449;margin:18px 0}
 </style>
 </head>
 
 <body>
-
 <div class="container">
 
-    <div class="logo">⚡ DEMON X</div>
+<div class="logo">⚡ DEMON X</div>
+<div class="subtitle">SMART SENSITIVITY GENERATOR</div>
 
-    <div class="subtitle">
-        Smart Sensitivity Generator
+{% if not admin_mode %}
+
+<div class="card">
+    <h3 class="section-title">DEVICE CONFIGURATION</h3>
+
+    <label>📱 Enter Phone Brand</label>
+    <input id="brand" list="brands" placeholder="Example: OPPO">
+    <datalist id="brands">
+        <option value="OPPO">
+        <option value="Samsung">
+        <option value="Redmi">
+        <option value="Realme">
+        <option value="Vivo">
+        <option value="OnePlus">
+        <option value="iQOO">
+        <option value="Motorola">
+        <option value="Infinix">
+        <option value="Tecno">
+    </datalist>
+
+    <label>💾 Select RAM</label>
+    <select id="ram">
+        <option value="">Select RAM</option>
+        <option value="2">2 GB</option>
+        <option value="3">3 GB</option>
+        <option value="4">4 GB</option>
+        <option value="6">6 GB</option>
+        <option value="8">8 GB</option>
+        <option value="12">12 GB</option>
+        <option value="16">16 GB</option>
+        <option value="24">24 GB</option>
+    </select>
+
+    <label>📲 Select Phone Model</label>
+    <select id="model" disabled>
+        <option value="">Enter brand and RAM first</option>
+    </select>
+
+    <button onclick="generate()">⚡ GENERATE SENSITIVITY</button>
+    <div class="status" id="userStatus">Choose your device settings</div>
+</div>
+
+<div class="card">
+    <h3 class="section-title">DEVICE SETTINGS</h3>
+    <div class="result">
+        <div class="box">
+            <span>Recommended DPI</span>
+            <strong id="dpi">---</strong>
+        </div>
+        <div class="box">
+            <span>Fire Button Size</span>
+            <strong id="fire">---</strong>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h3 class="section-title">🎮 SENSITIVITY SETTINGS</h3>
+
+    <div class="sensitivity">
+        <div class="sens-box"><span>General</span><strong id="general">---</strong></div>
+        <div class="sens-box"><span>Red Dot</span><strong id="red_dot">---</strong></div>
+        <div class="sens-box"><span>2X Scope</span><strong id="two_x">---</strong></div>
+        <div class="sens-box"><span>4X Scope</span><strong id="four_x">---</strong></div>
+        <div class="sens-box"><span>Sniper Scope</span><strong id="sniper">---</strong></div>
+        <div class="sens-box"><span>Free Look</span><strong id="free_look">---</strong></div>
     </div>
 
-    <!-- INPUT CARD -->
+    <div class="status" id="profileName">No profile generated</div>
+</div>
+
+<button class="secondary" onclick="generate()">🔄 REGENERATE SETTINGS</button>
+
+{% else %}
+
+<!-- ADMIN PANEL -->
+
+<div id="loginBox" class="card {% if logged_in %}hidden{% endif %}">
+    <h3 class="section-title">🔐 ADMIN LOGIN</h3>
+    <label>Admin Password</label>
+    <input id="adminPassword" type="password" placeholder="Enter password">
+    <button onclick="login()">LOGIN</button>
+    <div class="status" id="loginStatus"></div>
+</div>
+
+<div id="adminPanel" class="{% if not logged_in %}hidden{% endif %}">
+
     <div class="card">
+        <h3 class="section-title">⚡ ADMIN DASHBOARD</h3>
+        <p class="small">Manage phone models and sensitivity profiles.</p>
+        <button class="danger" onclick="logout()">LOGOUT</button>
+    </div>
 
-        <label>📱 Select Phone</label>
+    <div class="card">
+        <h3 class="section-title">📱 ADD PHONE MODEL</h3>
 
-        <select id="phone">
-            <option value="oppo">OPPO</option>
-            <option value="redmi">Redmi</option>
-            <option value="realme">Realme</option>
-            <option value="samsung">Samsung</option>
-            <option value="vivo">Vivo</option>
-            <option value="oneplus">OnePlus</option>
-        </select>
+        <label>Phone Brand</label>
+        <input id="newBrand" placeholder="Example: OPPO">
 
-
-        <label>💾 RAM</label>
-
-        <select id="ram">
+        <label>RAM</label>
+        <select id="newRam">
+            <option value="2">2 GB</option>
             <option value="3">3 GB</option>
             <option value="4">4 GB</option>
             <option value="6">6 GB</option>
             <option value="8">8 GB</option>
             <option value="12">12 GB</option>
             <option value="16">16 GB</option>
+            <option value="24">24 GB</option>
         </select>
 
+        <label>Phone Model</label>
+        <input id="newModel" placeholder="Example: OPPO A16">
 
-        <label>🎯 One Tap / Drag Mode</label>
-
-        <select id="mode">
-            <option value="one">One Tap</option>
-            <option value="drag">Drag</option>
-            <option value="balanced">Balanced</option>
-        </select>
-
-
-        <label>📱 Phone Model</label>
-
-        <select id="model">
-
-            <option value="a16">OPPO A16</option>
-            <option value="a6x">OPPO A6x 5G</option>
-
-            <option value="redmi12">Redmi 12</option>
-            <option value="redmi13">Redmi 13</option>
-
-            <option value="realmec">Realme C Series</option>
-
-            <option value="samsungm">Samsung M Series</option>
-
-            <option value="vivo">Vivo T1</option>
-
-            <option value="oneplus">OnePlus Nord</option>
-
-            <option value="custom">Custom Device</option>
-
-        </select>
-
-        <button onclick="generateSensitivity()">
-            ⚡ GENERATE SENSITIVITY
-        </button>
-
+        <button onclick="addPhone()">+ ADD PHONE</button>
+        <div class="status" id="phoneStatus"></div>
     </div>
 
-
-    <!-- DPI + FIRE BUTTON -->
     <div class="card">
+        <h3 class="section-title">🎮 ADD SENSITIVITY PROFILE</h3>
+
+        <label>Select Phone</label>
+        <select id="adminPhone" onchange="loadProfiles()">
+            <option value="">Select phone</option>
+        </select>
+
+        <label>Profile Name</label>
+        <input id="profile_name" placeholder="Example: One Tap Profile 1">
 
         <div class="result">
-
-            <div class="box">
-                <span>Recommended DPI</span>
-                <strong id="dpi">---</strong>
-            </div>
-
-            <div class="box">
-                <span>Fire Button Size</span>
-                <strong id="fire">---</strong>
-            </div>
-
+            <div><label>General</label><input id="general" type="number" min="0" max="200" value="190"></div>
+            <div><label>Red Dot</label><input id="red_dot" type="number" min="0" max="200" value="185"></div>
+            <div><label>2X Scope</label><input id="two_x" type="number" min="0" max="200" value="175"></div>
+            <div><label>4X Scope</label><input id="four_x" type="number" min="0" max="200" value="165"></div>
+            <div><label>Sniper</label><input id="sniper" type="number" min="0" max="200" value="100"></div>
+            <div><label>Free Look</label><input id="free_look" type="number" min="0" max="200" value="180"></div>
+            <div><label>DPI</label><input id="dpi" type="number" min="350" max="800" value="450"></div>
+            <div><label>Fire Button</label><input id="fire" type="number" min="1" max="100" value="50"></div>
         </div>
 
+        <button onclick="addProfile()">+ SAVE PROFILE</button>
+        <div class="status" id="profileStatus"></div>
     </div>
 
-
-    <!-- SENSITIVITY -->
     <div class="card">
-
-        <label>🎮 Sensitivity</label>
-
-        <div class="sensitivity">
-
-            <div class="sens-box">
-                <span>General</span>
-                <strong id="general">---</strong>
-            </div>
-
-            <div class="sens-box">
-                <span>Red Dot</span>
-                <strong id="redDot">---</strong>
-            </div>
-
-            <div class="sens-box">
-                <span>2X Scope</span>
-                <strong id="twoX">---</strong>
-            </div>
-
-            <div class="sens-box">
-                <span>4X Scope</span>
-                <strong id="fourX">---</strong>
-            </div>
-
-            <div class="sens-box">
-                <span>Sniper Scope</span>
-                <strong id="sniper">---</strong>
-            </div>
-
-            <div class="sens-box">
-                <span>Free Look</span>
-                <strong id="freeLook">---</strong>
-            </div>
-
-        </div>
-
-        <div class="status" id="status">
-            Select settings and generate
-        </div>
-
+        <h3 class="section-title">📂 PHONE DATABASE</h3>
+        <div id="phoneList">Loading...</div>
     </div>
 
-
-    <!-- REGENERATE -->
     <div class="card">
-
-        <button onclick="generateSensitivity()">
-            🔄 REGENERATE SETTINGS
-        </button>
-
+        <h3 class="section-title">📋 SAVED PROFILES</h3>
+        <div id="profileList">Select a phone first.</div>
     </div>
 
 </div>
+{% endif %}
 
+</div>
 
 <script>
+async function api(url, method="GET", data=null) {
+    const options = {method, headers:{"Content-Type":"application/json"}};
+    if(data) options.body = JSON.stringify(data);
 
-function randomNumber(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
+    const response = await fetch(url, options);
+    const result = await response.json();
+
+    if(!response.ok) throw new Error(result.error || "Something went wrong");
+    return result;
 }
 
+{% if not admin_mode %}
 
-function generateSensitivity() {
+// USER SYSTEM
 
-    let phone = document.getElementById("phone").value;
-    let ram = parseInt(document.getElementById("ram").value);
-    let mode = document.getElementById("mode").value;
-    let model = document.getElementById("model").value;
+const brand = document.getElementById("brand");
+const ram = document.getElementById("ram");
+const model = document.getElementById("model");
 
-    let dpi;
-    let fire;
-    let general;
-    let redDot;
-    let twoX;
-    let fourX;
-    let sniper;
-    let freeLook;
+let selectedPhone = null;
 
+async function loadModels() {
+    selectedPhone = null;
+    model.innerHTML = '<option value="">Loading models...</option>';
+    model.disabled = true;
 
-    /* -------------------------
-       BASE DPI
-    ------------------------- */
-
-    if (ram <= 3) {
-        dpi = randomNumber(380, 420);
+    if(!brand.value.trim() || !ram.value) {
+        model.innerHTML = '<option value="">Enter brand and RAM first</option>';
+        return;
     }
 
-    else if (ram <= 4) {
-        dpi = randomNumber(400, 450);
+    try {
+        const url = `/api/models?brand=${encodeURIComponent(brand.value.trim())}&ram=${ram.value}`;
+        const models = await api(url);
+
+        model.innerHTML = "";
+
+        if(models.length === 0) {
+            model.innerHTML = '<option value="">No matching models found</option>';
+            return;
+        }
+
+        model.add(new Option("Select Phone Model",""));
+
+        models.forEach(phone => {
+            model.add(new Option(phone.model, phone.id));
+        });
+
+        model.disabled = false;
+
+    } catch(error) {
+        model.innerHTML = '<option value="">Could not load models</option>';
     }
-
-    else if (ram <= 6) {
-        dpi = randomNumber(420, 480);
-    }
-
-    else if (ram <= 8) {
-        dpi = randomNumber(450, 520);
-    }
-
-    else {
-        dpi = randomNumber(480, 560);
-    }
-
-
-    /* -------------------------
-       PHONE MODEL ADJUSTMENT
-    ------------------------- */
-
-    if (model === "a16") {
-        dpi -= 20;
-    }
-
-    if (model === "a6x") {
-        dpi += 10;
-    }
-
-    if (model === "redmi12") {
-        dpi += 5;
-    }
-
-    if (model === "redmi13") {
-        dpi += 10;
-    }
-
-    if (model === "oneplus") {
-        dpi += 20;
-    }
-
-
-    /* -------------------------
-       MODE SETTINGS
-    ------------------------- */
-
-    if (mode === "one") {
-
-        general = randomNumber(190, 200);
-        redDot = randomNumber(185, 200);
-        twoX = randomNumber(175, 190);
-        fourX = randomNumber(165, 180);
-        sniper = randomNumber(95, 115);
-        freeLook = randomNumber(180, 200);
-
-        fire = randomNumber(48, 55);
-    }
-
-
-    else if (mode === "drag") {
-
-        general = randomNumber(180, 195);
-        redDot = randomNumber(175, 190);
-        twoX = randomNumber(165, 180);
-        fourX = randomNumber(155, 175);
-        sniper = randomNumber(90, 110);
-        freeLook = randomNumber(170, 190);
-
-        fire = randomNumber(50, 58);
-    }
-
-
-    else {
-
-        general = randomNumber(185, 198);
-        redDot = randomNumber(180, 195);
-        twoX = randomNumber(170, 185);
-        fourX = randomNumber(160, 178);
-        sniper = randomNumber(90, 112);
-        freeLook = randomNumber(175, 195);
-
-        fire = randomNumber(48, 56);
-    }
-
-
-    /* -------------------------
-       PHONE TYPE ADJUSTMENT
-    ------------------------- */
-
-    if (phone === "low") {
-
-        general -= 5;
-        redDot -= 5;
-        twoX -= 5;
-        fourX -= 5;
-    }
-
-    if (phone === "high") {
-
-        general += 2;
-        redDot += 2;
-        twoX += 2;
-    }
-
-
-    /* -------------------------
-       LIMIT VALUES
-    ------------------------- */
-
-    dpi = Math.max(350, Math.min(dpi, 600));
-
-    general = Math.max(0, Math.min(general, 200));
-    redDot = Math.max(0, Math.min(redDot, 200));
-    twoX = Math.max(0, Math.min(twoX, 200));
-    fourX = Math.max(0, Math.min(fourX, 200));
-    sniper = Math.max(0, Math.min(sniper, 200));
-    freeLook = Math.max(0, Math.min(freeLook, 200));
-
-
-    /* -------------------------
-       DISPLAY
-    ------------------------- */
-
-    document.getElementById("dpi").innerText = dpi;
-
-    document.getElementById("fire").innerText = fire + "%";
-
-    document.getElementById("general").innerText = general;
-
-    document.getElementById("redDot").innerText = redDot;
-
-    document.getElementById("twoX").innerText = twoX;
-
-    document.getElementById("fourX").innerText = fourX;
-
-    document.getElementById("sniper").innerText = sniper;
-
-    document.getElementById("freeLook").innerText = freeLook;
-
-
-    document.getElementById("status").innerText =
-        "✓ New settings generated successfully";
-
 }
 
+brand.addEventListener("input", loadModels);
+ram.addEventListener("change", loadModels);
+
+model.addEventListener("change", () => {
+    selectedPhone = model.value;
+});
+
+async function generate() {
+    const status = document.getElementById("userStatus");
+
+    if(!model.value) {
+        status.innerText = "Please select a phone model first.";
+        return;
+    }
+
+    status.innerText = "Generating saved profile...";
+
+    try {
+        const data = await api(`/api/generate/${model.value}`, "POST");
+
+        const fields = [
+            "general","red_dot","two_x","four_x",
+            "sniper","free_look","dpi","fire"
+        ];
+
+        fields.forEach(field => {
+            document.getElementById(field).innerText =
+                field === "fire" ? data[field] + "%" : data[field];
+        });
+
+        document.getElementById("profileName").innerText =
+            "✓ " + data.profile_name;
+
+        status.innerText = "✓ Profile loaded successfully";
+
+    } catch(error) {
+        status.innerText = error.message;
+    }
+}
+
+{% else %}
+
+// ADMIN SYSTEM
+
+async function login() {
+    const status = document.getElementById("loginStatus");
+
+    try {
+        await api("/admin/login","POST",{
+            password:document.getElementById("adminPassword").value
+        });
+
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("adminPanel").classList.remove("hidden");
+
+        await refreshPhones();
+
+    } catch(error) {
+        status.innerText = error.message;
+    }
+}
+
+async function logout() {
+    await api("/admin/logout","POST");
+    location.reload();
+}
+
+async function addPhone() {
+    const status = document.getElementById("phoneStatus");
+
+    try {
+        await api("/admin/api/phone","POST",{
+            brand:document.getElementById("newBrand").value,
+            ram:document.getElementById("newRam").value,
+            model:document.getElementById("newModel").value
+        });
+
+        status.innerText = "✓ Phone added successfully";
+
+        document.getElementById("newModel").value = "";
+        await refreshPhones();
+
+    } catch(error) {
+        status.innerText = error.message;
+    }
+}
+
+async function refreshPhones() {
+    const phones = await api("/admin/api/phones");
+
+    const select = document.getElementById("adminPhone");
+    const previous = select.value;
+
+    select.innerHTML = '<option value="">Select phone</option>';
+
+    phones.forEach(phone => {
+        const name = `${phone.brand} ${phone.model} (${phone.ram}GB)`;
+        select.add(new Option(name,phone.id));
+    });
+
+    if(phones.some(p => String(p.id) === previous)) {
+        select.value = previous;
+    }
+
+    const list = document.getElementById("phoneList");
+    list.innerHTML = "";
+
+    phones.forEach(phone => {
+        const item = document.createElement("div");
+        item.className = "model-item";
+
+        const title = document.createElement("b");
+        title.textContent = `${phone.brand} ${phone.model} — ${phone.ram}GB`;
+
+        const count = document.createElement("p");
+        count.className = "small";
+        count.textContent = `${phone.profile_count} saved profiles`;
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        const edit = document.createElement("button");
+        edit.className = "secondary";
+        edit.textContent = "EDIT";
+        edit.onclick = () => editPhone(phone);
+
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "DELETE";
+        del.onclick = () => deletePhone(phone.id);
+
+        actions.append(edit,del);
+        item.append(title,count,actions);
+        list.append(item);
+    });
+}
+
+async function editPhone(phone) {
+    const brand = prompt("Phone brand:",phone.brand);
+    if(brand === null) return;
+
+    const model = prompt("Phone model:",phone.model);
+    if(model === null) return;
+
+    const ram = prompt("RAM:",phone.ram);
+    if(ram === null) return;
+
+    try {
+        await api(`/admin/api/phone/${phone.id}`,"PUT",{
+            brand,model,ram
+        });
+        await refreshPhones();
+        document.getElementById("phoneStatus").innerText = "Phone updated";
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+async function deletePhone(id) {
+    if(!confirm("Delete this phone and all its profiles?")) return;
+
+    try {
+        await api(`/admin/api/phone/${id}`,"DELETE");
+        await refreshPhones();
+        document.getElementById("profileList").innerHTML = "";
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+async function addProfile() {
+    const phoneId = document.getElementById("adminPhone").value;
+    const status = document.getElementById("profileStatus");
+
+    if(!phoneId) {
+        status.innerText = "Select a phone first";
+        return;
+    }
+
+    const data = {};
+
+    [
+        "profile_name","general","red_dot","two_x",
+        "four_x","sniper","free_look","dpi","fire"
+    ].forEach(field => {
+        data[field] = document.getElementById(field).value;
+    });
+
+    try {
+        await api(`/admin/api/profile/${phoneId}`,"POST",data);
+
+        status.innerText = "✓ Profile saved successfully";
+        await loadProfiles();
+
+    } catch(error) {
+        status.innerText = error.message;
+    }
+}
+
+async function loadProfiles() {
+    const phoneId = document.getElementById("adminPhone").value;
+    const list = document.getElementById("profileList");
+
+    list.innerHTML = "";
+
+    if(!phoneId) {
+        list.textContent = "Select a phone first.";
+        return;
+    }
+
+    try {
+        const profiles = await api(`/admin/api/profiles/${phoneId}`);
+
+        if(!profiles.length) {
+            list.textContent = "No profiles saved for this phone.";
+            return;
+        }
+
+        profiles.forEach(profile => {
+            const item = document.createElement("div");
+            item.className = "profile-item";
+
+            const title = document.createElement("b");
+            title.textContent = profile.profile_name;
+
+            const info = document.createElement("p");
+            info.className = "small";
+            info.textContent =
+                `General ${profile.general} | Red Dot ${profile.red_dot} | 2X ${profile.two_x} | 4X ${profile.four_x} | DPI ${profile.dpi}`;
+
+            const actions = document.createElement("div");
+            actions.className = "item-actions";
+
+            const edit = document.createElement("button");
+            edit.className = "secondary";
+            edit.textContent = "EDIT";
+            edit.onclick = () => editProfile(profile);
+
+            const del = document.createElement("button");
+            del.className = "danger";
+            del.textContent = "DELETE";
+            del.onclick = () => deleteProfile(profile.id);
+
+            actions.append(edit,del);
+            item.append(title,info,actions);
+            list.append(item);
+        });
+
+    } catch(error) {
+        list.textContent = error.message;
+    }
+}
+
+async function editProfile(profile) {
+    const name = prompt("Profile name:",profile.profile_name);
+    if(name === null) return;
+
+    const data = {profile_name:name};
+
+    const fields = [
+        "general","red_dot","two_x","four_x",
+        "sniper","free_look","dpi","fire"
+    ];
+
+    for(const field of fields) {
+        const value = prompt(field + ":",profile[field]);
+        if(value === null) return;
+        data[field] = value;
+    }
+
+    try {
+        await api(`/admin/api/profile/${profile.id}`,"PUT",data);
+        await loadProfiles();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+async function deleteProfile(id) {
+    if(!confirm("Delete this profile?")) return;
+
+    try {
+        await api(`/admin/api/profile/${id}`,"DELETE");
+        await loadProfiles();
+        await refreshPhones();
+    } catch(error) {
+        alert(error.message);
+    }
+}
+
+{% if logged_in %}
+refreshPhones();
+{% endif %}
+
+{% endif %}
 </script>
 
 </body>
 </html>
-

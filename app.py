@@ -1,177 +1,378 @@
-from flask import Flask, render_template, request, jsonify
-import random
+import os
+import sqlite3
+from functools import wraps
+from flask import (
+    Flask, render_template, request, jsonify,
+    session, redirect, url_for
+)
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
+
+DB = os.path.join(os.path.dirname(__file__), "demon.db")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD")
+
+FIELDS = [
+    "general", "red_dot", "two_x", "four_x",
+    "sniper", "free_look", "dpi", "fire"
+]
 
 
-# -----------------------------
-# PHONE PROFILES
-# -----------------------------
-PHONE_PROFILES = {
-    "oppo_a6x_5g": {
-        "name": "OPPO A6x 5G",
-        "dpi": (400, 520),
-        "fire": (38, 52),
-        "base": 190
-    },
-
-    "oppo_a16": {
-        "name": "OPPO A16",
-        "dpi": (380, 480),
-        "fire": (42, 55),
-        "base": 180
-    },
-
-    "redmi_note_13": {
-        "name": "Redmi Note 13",
-        "dpi": (420, 560),
-        "fire": (38, 50),
-        "base": 195
-    },
-
-    "realme_c55": {
-        "name": "Realme C55",
-        "dpi": (400, 520),
-        "fire": (40, 53),
-        "base": 188
-    },
-
-    "samsung_a15": {
-        "name": "Samsung A15",
-        "dpi": (390, 510),
-        "fire": (40, 54),
-        "base": 185
-    }
-}
+def connect():
+    db = sqlite3.connect(DB)
+    db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
+    return db
 
 
-# -----------------------------
-# GENERATOR
-# -----------------------------
-def generate_settings(phone, ram, mode):
+def init_db():
+    with connect() as db:
+        db.executescript("""
+            CREATE TABLE IF NOT EXISTS phones (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                brand TEXT NOT NULL,
+                ram INTEGER NOT NULL,
+                model TEXT NOT NULL,
+                current_index INTEGER DEFAULT 0,
+                UNIQUE(brand, ram, model)
+            );
 
-    profile = PHONE_PROFILES.get(phone)
-
-    if not profile:
-        profile = {
-            "dpi": (400, 520),
-            "fire": (40, 52),
-            "base": 185
-        }
-
-    ram = int(ram)
-
-    # Automatic DPI
-    dpi_min, dpi_max = profile["dpi"]
-
-    if ram >= 8:
-        dpi = random.randint(dpi_min + 10, dpi_max)
-    elif ram >= 6:
-        dpi = random.randint(dpi_min, dpi_max - 10)
-    else:
-        dpi = random.randint(dpi_min, dpi_max - 20)
-
-    # Automatic Fire Button
-    fire_min, fire_max = profile["fire"]
-
-    if mode == "one_tap":
-        fire_min -= 2
-        fire_max -= 2
-
-    elif mode == "drag":
-        fire_min += 1
-        fire_max += 3
-
-    fire_button = random.randint(fire_min, fire_max)
-
-    # Base sensitivity
-    base = profile["base"]
-
-    if mode == "one_tap":
-        general = base + random.randint(5, 10)
-        red_dot = base + random.randint(3, 8)
-        scope_2x = base - random.randint(0, 5)
-        scope_4x = base - random.randint(5, 12)
-        sniper = base - random.randint(20, 30)
-        free_look = 190
-
-    elif mode == "drag":
-        general = base + random.randint(0, 7)
-        red_dot = base + random.randint(0, 5)
-        scope_2x = base - random.randint(3, 8)
-        scope_4x = base - random.randint(8, 15)
-        sniper = base - random.randint(15, 25)
-        free_look = 185
-
-    else:  # Balanced
-        general = base + random.randint(0, 5)
-        red_dot = base
-        scope_2x = base - 5
-        scope_4x = base - 10
-        sniper = base - 20
-        free_look = 180
-
-    # Keep sensitivity between 0 and 200
-    sensitivities = {
-        "General": min(200, max(0, general)),
-        "Red Dot": min(200, max(0, red_dot)),
-        "2x Scope": min(200, max(0, scope_2x)),
-        "4x Scope": min(200, max(0, scope_4x)),
-        "Sniper Scope": min(200, max(0, sniper)),
-        "Free Look": min(200, max(0, free_look))
-    }
-
-    return {
-        "dpi": dpi,
-        "fire_button": fire_button,
-        "sensitivity": sensitivities
-    }
+            CREATE TABLE IF NOT EXISTS profiles (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                phone_id INTEGER NOT NULL,
+                profile_name TEXT NOT NULL,
+                general INTEGER NOT NULL,
+                red_dot INTEGER NOT NULL,
+                two_x INTEGER NOT NULL,
+                four_x INTEGER NOT NULL,
+                sniper INTEGER NOT NULL,
+                free_look INTEGER NOT NULL,
+                dpi INTEGER NOT NULL,
+                fire INTEGER NOT NULL,
+                FOREIGN KEY(phone_id) REFERENCES phones(id)
+                    ON DELETE CASCADE
+            );
+        """)
 
 
-# -----------------------------
-# HOME PAGE
-# -----------------------------
+init_db()
+
+
+def admin_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not session.get("admin"):
+            return jsonify({"error": "Admin login required"}), 401
+        return fn(*args, **kwargs)
+    return wrapper
+
+
 @app.route("/")
 def home():
+    return render_template("index.html", admin_mode=False)
+
+
+@app.route("/admin")
+def admin():
     return render_template(
         "index.html",
-        phones=PHONE_PROFILES
+        admin_mode=True,
+        logged_in=session.get("admin", False)
     )
 
 
-# -----------------------------
-# GENERATE API
-# -----------------------------
-@app.route("/generate", methods=["POST"])
-def generate():
+# ---------------- USER API ----------------
 
-    data = request.get_json()
+@app.route("/api/models")
+def get_models():
+    brand = request.args.get("brand", "").strip()
+    ram = request.args.get("ram", "").strip()
 
-    phone = data.get("phone")
-    ram = data.get("ram")
-    mode = data.get("mode")
+    if not brand or not ram or not ram.isdigit():
+        return jsonify([])
 
-    if not phone or not ram or not mode:
+    with connect() as db:
+        rows = db.execute("""
+            SELECT id, model
+            FROM phones
+            WHERE LOWER(brand) = LOWER(?)
+            AND ram = ?
+            ORDER BY model
+        """, (brand, int(ram))).fetchall()
+
+    return jsonify([dict(row) for row in rows])
+
+
+@app.route("/api/generate/<int:phone_id>", methods=["POST"])
+def generate(phone_id):
+    with connect() as db:
+        phone = db.execute(
+            "SELECT * FROM phones WHERE id = ?", (phone_id,)
+        ).fetchone()
+
+        if not phone:
+            return jsonify({"error": "Phone not found"}), 404
+
+        profiles = db.execute("""
+            SELECT * FROM profiles
+            WHERE phone_id = ?
+            ORDER BY id
+        """, (phone_id,)).fetchall()
+
+        if not profiles:
+            return jsonify({
+                "error": "Is phone ke liye abhi koi profile add nahi hui."
+            }), 404
+
+        index = phone["current_index"] % len(profiles)
+        selected = profiles[index]
+
+        db.execute("""
+            UPDATE phones
+            SET current_index = ?
+            WHERE id = ?
+        """, ((index + 1) % len(profiles), phone_id))
+
+        result = {
+            "profile_name": selected["profile_name"],
+            "general": selected["general"],
+            "red_dot": selected["red_dot"],
+            "two_x": selected["two_x"],
+            "four_x": selected["four_x"],
+            "sniper": selected["sniper"],
+            "free_look": selected["free_look"],
+            "dpi": selected["dpi"],
+            "fire": selected["fire"]
+        }
+
+    return jsonify(result)
+
+
+# ---------------- ADMIN LOGIN ----------------
+
+@app.route("/admin/login", methods=["POST"])
+def admin_login():
+    if not ADMIN_PASSWORD:
         return jsonify({
-            "success": False,
-            "message": "Please select all options."
-        }), 400
+            "error": "ADMIN_PASSWORD environment variable set nahi hai."
+        }), 500
 
-    result = generate_settings(phone, ram, mode)
+    password = request.json.get("password", "")
 
-    return jsonify({
-        "success": True,
-        **result
-    })
+    if password == ADMIN_PASSWORD:
+        session["admin"] = True
+        return jsonify({"success": True})
+
+    return jsonify({"error": "Incorrect password"}), 401
 
 
-# -----------------------------
-# RUN
-# -----------------------------
+@app.route("/admin/logout", methods=["POST"])
+def admin_logout():
+    session.clear()
+    return jsonify({"success": True})
+
+
+# ---------------- ADMIN API ----------------
+
+@app.route("/admin/api/phones")
+@admin_required
+def admin_phones():
+    with connect() as db:
+        rows = db.execute("""
+            SELECT p.*,
+            (SELECT COUNT(*) FROM profiles
+             WHERE phone_id = p.id) AS profile_count
+            FROM phones p
+            ORDER BY brand, ram, model
+        """).fetchall()
+
+    return jsonify([dict(row) for row in rows])
+
+
+@app.route("/admin/api/phone", methods=["POST"])
+@admin_required
+def add_phone():
+    data = request.json or {}
+
+    brand = str(data.get("brand", "")).strip()
+    model = str(data.get("model", "")).strip()
+    ram = data.get("ram")
+
+    if not brand or not model or not str(ram).isdigit():
+        return jsonify({"error": "All fields are required"}), 400
+
+    try:
+        with connect() as db:
+            db.execute("""
+                INSERT INTO phones (brand, ram, model)
+                VALUES (?, ?, ?)
+            """, (brand, int(ram), model))
+
+        return jsonify({"success": True})
+
+    except sqlite3.IntegrityError:
+        return jsonify({"error": "This phone already exists"}), 409
+
+
+@app.route("/admin/api/phone/<int:phone_id>", methods=["PUT", "DELETE"])
+@admin_required
+def manage_phone(phone_id):
+    data = request.json or {}
+
+    with connect() as db:
+        phone = db.execute(
+            "SELECT * FROM phones WHERE id = ?", (phone_id,)
+        ).fetchone()
+
+        if not phone:
+            return jsonify({"error": "Phone not found"}), 404
+
+        if request.method == "DELETE":
+            db.execute("DELETE FROM phones WHERE id = ?", (phone_id,))
+            return jsonify({"success": True})
+
+        brand = str(data.get("brand", "")).strip()
+        model = str(data.get("model", "")).strip()
+        ram = data.get("ram")
+
+        if not brand or not model or not str(ram).isdigit():
+            return jsonify({"error": "Invalid phone details"}), 400
+
+        try:
+            db.execute("""
+                UPDATE phones
+                SET brand = ?, ram = ?, model = ?
+                WHERE id = ?
+            """, (brand, int(ram), model, phone_id))
+
+            return jsonify({"success": True})
+
+        except sqlite3.IntegrityError:
+            return jsonify({"error": "Phone already exists"}), 409
+
+
+@app.route("/admin/api/profiles/<int:phone_id>")
+@admin_required
+def get_profiles(phone_id):
+    with connect() as db:
+        rows = db.execute("""
+            SELECT * FROM profiles
+            WHERE phone_id = ?
+            ORDER BY id
+        """, (phone_id,)).fetchall()
+
+    return jsonify([dict(row) for row in rows])
+
+
+@app.route("/admin/api/profile/<int:phone_id>", methods=["POST"])
+@admin_required
+def add_profile(phone_id):
+    data = request.json or {}
+
+    name = str(data.get("profile_name", "")).strip()
+
+    if not name:
+        return jsonify({"error": "Profile name required"}), 400
+
+    values = {}
+
+    for field in FIELDS:
+        try:
+            values[field] = int(data[field])
+        except (KeyError, TypeError, ValueError):
+            return jsonify({"error": f"Invalid {field}"}), 400
+
+    for field in FIELDS[:6]:
+        if not 0 <= values[field] <= 200:
+            return jsonify({"error": f"{field} must be 0-200"}), 400
+
+    if not 350 <= values["dpi"] <= 800:
+        return jsonify({"error": "DPI must be 350-800"}), 400
+
+    if not 1 <= values["fire"] <= 100:
+        return jsonify({"error": "Fire size must be 1-100"}), 400
+
+    with connect() as db:
+        phone = db.execute(
+            "SELECT id FROM phones WHERE id = ?", (phone_id,)
+        ).fetchone()
+
+        if not phone:
+            return jsonify({"error": "Phone not found"}), 404
+
+        db.execute("""
+            INSERT INTO profiles (
+                phone_id, profile_name, general, red_dot,
+                two_x, four_x, sniper, free_look, dpi, fire
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            phone_id, name,
+            values["general"], values["red_dot"],
+            values["two_x"], values["four_x"],
+            values["sniper"], values["free_look"],
+            values["dpi"], values["fire"]
+        ))
+
+    return jsonify({"success": True})
+
+
+@app.route("/admin/api/profile/<int:profile_id>", methods=["PUT", "DELETE"])
+@admin_required
+def manage_profile(profile_id):
+    with connect() as db:
+        profile = db.execute(
+            "SELECT * FROM profiles WHERE id = ?", (profile_id,)
+        ).fetchone()
+
+        if not profile:
+            return jsonify({"error": "Profile not found"}), 404
+
+        if request.method == "DELETE":
+            db.execute(
+                "DELETE FROM profiles WHERE id = ?", (profile_id,)
+            )
+            return jsonify({"success": True})
+
+        data = request.json or {}
+        name = str(data.get("profile_name", "")).strip()
+
+        if not name:
+            return jsonify({"error": "Profile name required"}), 400
+
+        values = {}
+
+        for field in FIELDS:
+            try:
+                values[field] = int(data[field])
+            except (KeyError, TypeError, ValueError):
+                return jsonify({"error": f"Invalid {field}"}), 400
+
+        for field in FIELDS[:6]:
+            if not 0 <= values[field] <= 200:
+                return jsonify({"error": f"{field} must be 0-200"}), 400
+
+        if not 350 <= values["dpi"] <= 800:
+            return jsonify({"error": "DPI must be 350-800"}), 400
+
+        if not 1 <= values["fire"] <= 100:
+            return jsonify({"error": "Fire size must be 1-100"}), 400
+
+        db.execute("""
+            UPDATE profiles SET
+                profile_name = ?, general = ?, red_dot = ?,
+                two_x = ?, four_x = ?, sniper = ?,
+                free_look = ?, dpi = ?, fire = ?
+            WHERE id = ?
+        """, (
+            name, values["general"], values["red_dot"],
+            values["two_x"], values["four_x"],
+            values["sniper"], values["free_look"],
+            values["dpi"], values["fire"], profile_id
+        ))
+
+    return jsonify({"success": True})
+
+
 if __name__ == "__main__":
-    app.run(
-        host="0.0.0.0",
-        port=5000,
-        debug=True
-    )
-
+    app.run(host="0.0.0.0", port=5000, debug=False)
